@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El viaje de una proteína de secreción · Biología 2.º Bachillerato</title>
+<style>
+:root{color-scheme:light;--ink:#172e37;--muted:#52666e;--line:#d3dfe1;--teal:#086f67;--teal-dark:#064c48;--pale:#eaf5f3;--orange:#b35804;--green:#17623e;--red:#a42e31;--bg:#f4f7f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,summary:focus-visible{outline:3px solid #d18117;outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.5}button[hidden], [hidden]{display:none!important}.wrap{max-width:1260px;margin:auto;padding:28px 26px 34px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px}.course{font-size:13px;font-weight:750;color:var(--teal-dark);letter-spacing:.04em}.reset{background:white;border:1px solid var(--line);border-radius:8px;padding:8px 13px;color:var(--teal-dark);font-weight:650;font-size:14px}.head h1{font-size:clamp(28px,4vw,47px);line-height:1.13;letter-spacing:-.043em;margin:0 0 7px}.head p{color:var(--muted);max-width:740px;margin:0;font-size:16px}.progress{margin:23px 0 18px;display:flex;align-items:center;gap:12px}.segments{display:flex;gap:5px;flex:1}.seg{height:6px;border-radius:6px;background:#dce7e5;flex:1}.seg.current{background:#d39a43}.seg.done{background:var(--teal)}.progress span{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}.workspace{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:18px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 16px #16343a06;overflow:hidden}.drawing-head{display:flex;justify-content:space-between;align-items:center;padding:16px 19px 10px;gap:8px}.drawing-head h2{font-size:17px;margin:0;letter-spacing:-.02em}.tool{color:var(--teal-dark);background:var(--pale);border:0;padding:7px 10px;font-size:13px;font-weight:700;border-radius:7px}.diagram-scroller{width:100%;overflow:auto;overscroll-behavior:contain}.diagram{display:block;width:100%;height:auto}.diagram-scroller.zoom .diagram{min-width:860px}.legend{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:13px 19px;border-top:1px solid #e8eeee;font-size:13px;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:6px}.protein-mark{width:12px;height:12px;background:#e88f26;border:2px solid #a55007;border-radius:40%;transform:rotate(30deg)}.vesicle-mark{width:15px;height:15px;border:2px solid #487da5;background:#dcebf7;border-radius:50%}.diagram-caption{margin:0;padding:0 19px 17px;color:var(--muted);font-size:12px}.question{padding:21px 22px 24px}.step-label{color:var(--teal);font-weight:750;font-size:13px;margin:0 0 8px}.question h2{font-size:clamp(21px,2.1vw,27px);letter-spacing:-.025em;line-height:1.23;margin:0 0 12px}.scenario{font-size:15px;margin:0 0 20px;color:var(--muted)}.choices{display:grid;gap:9px}.choice{text-align:left;display:flex;align-items:flex-start;gap:10px;width:100%;padding:12px 12px;border:1px solid #cddadc;border-radius:10px;background:white;color:var(--ink);font-weight:600;line-height:1.4;min-height:53px}.choice:not(:disabled):hover{background:#f0f7f5;border-color:#76a29b}.choice .letter{display:inline-grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border:1px solid #d5e0e1;border-radius:6px;font-size:13px;color:var(--muted);background:#f8faf9}.choice.correct{background:#e8f5ed;border:2px solid #3e8b66;color:#145333;padding:11px}.choice.incorrect{background:#fff0ee;border:2px solid #bd5860;padding:11px;color:#8f282d}.choice.correct:disabled{opacity:1}.choice.incorrect:disabled{opacity:.75}.choice.other:disabled{opacity:.55}.feedback{min-height:20px;margin-top:14px}.feedback:not(:empty){border-radius:9px;padding:12px 13px;font-size:14px}.feedback.good{background:#e6f4eb;color:#174e32}.feedback.bad{background:#fff2ef;color:#84262d}.feedback strong{display:block;font-size:14px;margin-bottom:4px}.primary{display:block;width:100%;margin-top:15px;padding:12px 15px;background:var(--teal);color:white;border:0;border-radius:9px;font-weight:750}.primary:hover{background:var(--teal-dark)}.subactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.subactions button{flex:1;background:white;border:1px solid var(--line);border-radius:8px;color:var(--teal-dark);padding:10px;font-weight:650;font-size:14px}.after{margin-top:18px;padding:19px 22px}.after h2{font-size:19px;margin:0 0 10px}.after ol{padding-left:22px;margin:0;display:grid;gap:6px}.after h3{margin:18px 0 7px;font-size:16px}.after p{margin:0;color:var(--muted)}.score{padding:15px;border:1px solid #c5dfd1;background:#edf7f0;border-radius:10px;margin:14px 0}.score strong{display:block;font-size:26px;line-height:1.2;color:var(--green)}.route{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}.route span{border:1px solid #ccdedb;background:#eff7f5;padding:4px 7px;border-radius:5px;font-size:13px;font-weight:650}.route b{color:#5a7a74}footer{margin-top:20px;color:#5d7179;font-size:12px}.svg-label{font-size:15px;font-weight:700;fill:#27444c;paint-order:stroke;stroke:#f5fbfb;stroke-width:3px;stroke-linejoin:round}.svg-small{font-size:12.5px;font-weight:650;fill:#47616b;paint-order:stroke;stroke:#f5fbfb;stroke-width:2.5px;stroke-linejoin:round}.leader{fill:none;stroke:#617881;stroke-width:1.4;stroke-linecap:round}.track{stroke:#94adaf;stroke-width:2;fill:none;stroke-dasharray:5 6;opacity:.65}.track.active{stroke:#ce7d22;stroke-width:2.4;opacity:1;stroke-dasharray:5 5}.stage-layer{display:none}.stage-layer.visible{display:inline}.cell-membrane{stroke:#368d80;stroke-width:2.5;fill:none;stroke-linecap:round}.organelles{stroke-width:1.7}.focusring{display:none;fill:#edb55f25;stroke:#c66b12;stroke-width:2;stroke-dasharray:4 4}.focusring.visible{display:inline}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.desktop-only{display:inline}
+@media(max-width:850px){.wrap{padding:19px 14px 26px}.workspace{grid-template-columns:1fr}.question{padding:19px}.top{margin-bottom:20px}.drawing-head{padding:13px 15px 8px}.legend{padding:10px 15px}.diagram-caption{padding:0 15px 13px}.diagram{width:100%}.diagram-scroller.zoom .diagram{min-width:760px}}
+@media(max-width:480px){.head h1{font-size:30px}.head p{font-size:14px}.top{align-items:flex-start}.course{font-size:12px}.reset{font-size:12px;padding:6px 9px}.progress{margin:16px 0 13px}.drawing-head h2{font-size:15px}.diagram{min-width:0}.legend{font-size:12px;gap:9px}.question{padding:16px}.choice{font-size:15px}.after{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{body{background:white}.wrap{padding:0}.workspace{display:block}.panel{break-inside:avoid;box-shadow:none}.top button,.tool,.primary,.subactions{display:none}.question{margin-top:10px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><span class="course">BIOLOGÍA · 2.º BACHILLERATO · BIOLOGÍA CELULAR</span><button class="reset" id="restart" type="button">↻ Reiniciar</button></header>
+<section class="head"><h1>El viaje de una proteína de secreción</h1><p>Sigue una proteína soluble desde el inicio de su síntesis hasta su liberación al medio extracelular. Responde para avanzar por el recorrido.</p></section>
+<div class="progress"><div class="segments" role="progressbar" id="progressBar" aria-label="Etapas completadas" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"></div><span id="progressText">Etapa 1 de 6</span></div>
+<div class="workspace">
+<section class="panel visual" aria-labelledby="visualTitle">
+<div class="drawing-head"><h2 id="visualTitle">Recorrido por la célula</h2><button class="tool" id="zoom" type="button" aria-pressed="false">Ampliar esquema</button></div>
+<div class="diagram-scroller" id="diagramScroller" tabindex="0" aria-label="Esquema desplazable de una célula animal">
+<svg class="diagram" font-family="system-ui, -apple-system, sans-serif" viewBox="0 0 740 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="diagramTitle diagramDescription">
+<title id="diagramTitle">Ruta de secreción de una proteína soluble</title><desc id="diagramDescription">Dibujo de una célula animal con un ribosoma libre, retículo rugoso, vesículas, Golgi y membrana plasmática. El estado actual de la proteína se destaca en naranja.</desc>
+<defs>
+<linearGradient id="cellFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2fbfb"/><stop offset="1" stop-color="#e4f2ee"/></linearGradient>
+<radialGradient id="nucleus"><stop stop-color="#eee5f6"/><stop offset="1" stop-color="#d9c6eb"/></radialGradient>
+<linearGradient id="rerFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c1e3f2"/><stop offset="1" stop-color="#88c1db"/></linearGradient>
+<linearGradient id="golgiFill"><stop stop-color="#e2c9ed"/><stop offset="1" stop-color="#ad83cb"/></linearGradient>
+<radialGradient id="vesicleFill"><stop stop-color="#f3fbff"/><stop offset="1" stop-color="#c0dcec"/></radialGradient>
+<g id="ribosome"><ellipse rx="11" ry="7.5" cy="-2" fill="#9460b9" stroke="#674187" stroke-width="1.4"/><ellipse rx="8" ry="4.7" cy="5" fill="#c6a9dc" stroke="#674187" stroke-width="1.2"/></g>
+<g id="cargo"><path d="M-8 0 Q-6 -9 -2 -1 T5 1 Q8 -5 11 0" fill="none" stroke="#d87914" stroke-width="4" stroke-linecap="round"/><circle cx="-8" cy="0" r="2" fill="#a94b04"/></g>
+<g id="cargoVesicle"><circle r="19" fill="url(#vesicleFill)" stroke="#4b7f9e" stroke-width="2.2"/><use href="#cargo"/></g>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7z" fill="#bf7929"/></marker>
+</defs>
+<!-- A larger cell fragment, cut away to reveal the pathway. -->
+<rect width="740" height="480" fill="#fffdf8"/>
+<path d="M22 18 H623 V463 H22 Q9 463 9 450 V31 Q9 18 22 18Z" fill="url(#cellFill)"/>
+<path d="M23 18 H623 M23 463 H623 M23 18 Q9 18 9 32 V449 Q9 463 23 463" fill="none" stroke="#368d80" stroke-width="2"/>
+<path id="membraneNormal" d="M623 18 V463 M630 18 V463" class="cell-membrane"/>
+<text x="23" y="46" class="svg-small">CITOSOL</text><text x="686" y="42" text-anchor="middle" class="svg-small" style="fill:#6b6251;stroke:#fffdf8">MEDIO</text><text x="686" y="58" text-anchor="middle" class="svg-small" style="fill:#6b6251;stroke:#fffdf8">EXTRACELULAR</text>
+<!-- nucleus and rough ER. The blue cross-sections are membrane-enclosed cisternae. -->
+<ellipse cx="106" cy="231" rx="72" ry="81" fill="url(#nucleus)" stroke="#9070af" stroke-width="2"/>
+<ellipse cx="106" cy="231" rx="66" ry="75" fill="none" stroke="#aa8ac2" stroke-width="1.5"/>
+<ellipse cx="88" cy="226" rx="22" ry="24" fill="#a888ca" opacity=".8"/>
+<g fill="#9278b4" opacity=".65"><circle cx="130" cy="188" r="3"/><circle cx="128" cy="207" r="2.5"/><circle cx="130" cy="263" r="3"/><circle cx="92" cy="281" r="2.6"/><circle cx="65" cy="265" r="2.5"/></g>
+<text x="106" y="328" text-anchor="middle" class="svg-label">Núcleo</text>
+<g fill="url(#rerFill)" stroke="#477f9a" class="organelles">
+<path d="M80 135 C116 105 165 111 201 120 Q239 130 285 117 Q306 112 310 124 Q314 135 291 141 Q236 155 193 141 Q131 123 89 148 Q73 157 68 147 Q64 142 80 135Z"/>
+<path d="M171 157 Q222 175 282 155 Q307 146 313 158 Q320 172 290 180 Q225 199 177 181 Q166 177 165 167 Q165 160 171 157Z"/>
+<path d="M184 198 Q223 212 279 193 Q298 187 306 199 Q313 211 289 219 Q232 238 192 222 Q179 217 178 207 Q177 201 184 198Z"/>
+<path d="M186 242 Q230 257 271 239 Q293 230 299 242 Q306 254 281 263 Q231 281 188 264 Q178 260 179 252 Q179 246 186 242Z"/>
+</g>
+<g fill="#8051a8" stroke="#5b3b76" stroke-width=".6">
+<circle cx="92" cy="128" r="3.5"/><circle cx="113" cy="118" r="3.5"/><circle cx="137" cy="115" r="3.5"/><circle cx="161" cy="117" r="3.5"/><circle cx="185" cy="121" r="3.5"/><circle cx="208" cy="126" r="3.5"/><circle cx="249" cy="129" r="3.5"/><circle cx="273" cy="122" r="3.5"/><circle cx="293" cy="117" r="3.5"/>
+<circle cx="180" cy="157" r="3.5"/><circle cx="202" cy="165" r="3.5"/><circle cx="224" cy="166" r="3.5"/><circle cx="246" cy="163" r="3.5"/><circle cx="267" cy="156" r="3.5"/><circle cx="292" cy="151" r="3.5"/>
+<circle cx="197" cy="199" r="3.5"/><circle cx="219" cy="204" r="3.5"/><circle cx="242" cy="200" r="3.5"/><circle cx="265" cy="194" r="3.5"/><circle cx="284" cy="187" r="3.5"/>
+<circle cx="195" cy="242" r="3.5"/><circle cx="217" cy="248" r="3.5"/><circle cx="239" cy="247" r="3.5"/><circle cx="260" cy="239" r="3.5"/><circle cx="282" cy="233" r="3.5"/>
+</g>
+<text x="203" y="292" text-anchor="middle" class="svg-label">RER</text><path class="leader" d="M203 277 L230 261"/>
+<!-- Free ribosome and messenger RNA -->
+<path d="M190 65 Q220 60 246 65" fill="none" stroke="#55666f" stroke-width="1.9" stroke-linecap="round"/>
+<use href="#ribosome" x="222" y="60"/>
+<text x="222" y="31" text-anchor="middle" class="svg-label">Ribosoma libre</text>
+<text x="256" y="69" class="svg-small">ARNm</text>
+<!-- Golgi cisternae, flattened and closed; cis faces ER, trans faces membrane. -->
+<g transform="translate(0 0)" fill="url(#golgiFill)" stroke="#865aa3" class="organelles">
+<path d="M368 177 C350 196 350 233 370 259 Q381 268 375 276 Q369 280 362 271 C332 238 335 190 357 169 Q366 161 371 168 Q375 172 368 177Z"/>
+<path d="M390 168 C371 192 373 235 393 266 Q401 279 393 284 Q386 287 379 277 C353 240 354 187 377 161 Q385 151 391 158 Q396 162 390 168Z"/>
+<path d="M412 162 C391 189 395 238 415 269 Q423 282 415 289 Q408 293 401 282 C371 244 375 178 399 155 Q407 146 413 153 Q417 158 412 162Z"/>
+<path d="M435 164 C416 191 419 238 439 264 Q449 277 441 285 Q434 290 427 281 C397 245 397 183 422 157 Q430 149 436 155 Q440 159 435 164Z"/>
+<path d="M458 172 C443 196 444 231 462 252 Q474 267 465 275 Q458 280 450 270 C419 237 421 189 445 165 Q452 158 458 163 Q462 167 458 172Z"/>
+</g>
+<text x="401" y="310" text-anchor="middle" class="svg-label">Aparato de Golgi</text>
+<text x="347" y="148" text-anchor="middle" class="svg-small">Cara cis</text><path class="leader" d="M347 153 L352 173"/>
+<text x="466" y="148" text-anchor="middle" class="svg-small">Cara trans</text><path class="leader" d="M466 153 L453 166"/>
+<!-- Reference vesicles: distinguish transport from secretion by location. -->
+<circle cx="328" cy="189" r="14" fill="url(#vesicleFill)" stroke="#4b7f9e" stroke-width="1.7" opacity=".72"/>
+<path class="leader" d="M329 174 L324 116 L350 116"/>
+<text x="350" y="111" class="svg-small">Vesícula de</text><text x="350" y="126" class="svg-small">transporte</text>
+<circle cx="541" cy="270" r="17" fill="url(#vesicleFill)" stroke="#4b7f9e" stroke-width="1.8" opacity=".72"/>
+<path class="leader" d="M541 289 L541 327"/><text x="541" y="345" text-anchor="middle" class="svg-small">Vesícula de</text><text x="541" y="360" text-anchor="middle" class="svg-small">secreción</text>
+<path class="leader" d="M605 405 H622"/><text x="600" y="400" text-anchor="end" class="svg-label">Membrana plasmática</text>
+<!-- Quiet context, not part of this pathway. -->
+<g transform="translate(93 393) rotate(-13)">
+<ellipse rx="46" ry="25" fill="#f3d9b2" stroke="#ad8055" stroke-width="2"/><ellipse rx="41" ry="20" fill="#fff0d6" stroke="#ad8055" stroke-width="1.5"/>
+<path d="M-28 -13 Q-20 1 -13 -13 M-10 -14 Q-3 15 5 -14 M10 -14 Q17 15 25 -12 M-28 12 Q-20 0 -12 12 M11 12 Q18 0 26 12" fill="none" stroke="#b48154" stroke-width="2.3" stroke-linecap="round"/>
+</g><text x="93" y="430" text-anchor="middle" class="svg-small">Mitocondria</text>
+<g fill="#79afa8" opacity=".45"><circle cx="236" cy="352" r="3"/><circle cx="264" cy="386" r="3"/><circle cx="308" cy="336" r="2.5"/><circle cx="341" cy="410" r="3"/><circle cx="460" cy="398" r="3"/><circle cx="523" cy="112" r="3"/><circle cx="575" cy="145" r="3"/></g>
+<!-- Route traces appear only after each answer. -->
+<path id="trace1" class="track" d="M222 79 Q232 94 231 119" style="display:none"/>
+<path id="trace2" class="track" d="M300 129 Q332 145 328 189" style="display:none"/>
+<path id="trace3" class="track" d="M329 189 Q345 193 348 211" style="display:none"/>
+<path id="trace4" class="track" d="M451 229 Q495 215 541 270" style="display:none"/>
+<path id="trace5" class="track" d="M541 270 Q584 263 618 270" style="display:none"/>
+<!-- The six state-specific illustrations. -->
+<g id="stage0" class="stage-layer"><path d="M222 53 Q224 44 235 45 T245 38" stroke="#d87914" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="245" cy="38" r="3.5" fill="#d87914"/></g>
+<g id="stage1" class="stage-layer"><rect x="223" y="123" width="17" height="9" rx="3" fill="#77b396" stroke="#48795f" stroke-width="1.1"/><use href="#ribosome" x="231" y="116"/><path d="M231 120 V131 Q226 135 237 135 Q245 135 247 139" stroke="#d87914" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
+<g id="stage2" class="stage-layer"><use href="#cargoVesicle" x="328" y="189"/></g>
+<g id="stage3" class="stage-layer"><use href="#cargo" transform="translate(345 210) rotate(90) scale(.6)"/><use href="#cargo" transform="translate(363 213) rotate(90) scale(.6)"/><use href="#cargo" transform="translate(385 210) rotate(90) scale(.6)"/><use href="#cargo" transform="translate(407 215) rotate(90) scale(.6)"/><use href="#cargo" transform="translate(433 217) rotate(90) scale(.6)"/></g>
+<g id="stage4" class="stage-layer"><use href="#cargoVesicle" x="541" y="270"/></g>
+<g id="stage5" class="stage-layer">
+<!-- Two leaflets curve continuously around the fused vesicle; opening faces the exterior. -->
+<path d="M630 254 C587 250 587 290 630 286 H631 V254Z" fill="#fffdf8"/><path d="M623 18 V248 C581 243 581 297 623 292 V463 M630 18 V254 C587 250 587 290 630 286 V463" class="cell-membrane"/>
+<path d="M630 270 H670" fill="none" stroke="#bf7929" stroke-width="2" marker-end="url(#arrow)"/>
+<use href="#cargo" transform="translate(681 262) rotate(-9)"/>
+
+<text x="681" y="313" text-anchor="middle" class="svg-small" style="fill:#97520d;stroke:#fffdf8">Proteína</text><text x="681" y="329" text-anchor="middle" class="svg-small" style="fill:#97520d;stroke:#fffdf8">liberada</text>
+<text x="594" y="232" text-anchor="end" class="svg-label" style="fill:#9d550f">Exocitosis</text><path class="leader" d="M594 237 L611 249"/>
+</g>
+<g id="movingVesicle" class="stage-layer"><use href="#cargoVesicle"/></g>
+<circle id="focusRing" class="focusring" r="27"/>
+</svg>
+</div>
+<div class="legend"><span><i class="protein-mark"></i> Proteína seguida</span><span><i class="vesicle-mark"></i> Vesícula membranosa</span></div>
+<p class="diagram-caption" id="diagramCaption" aria-live="polite">Esquema simplificado de una célula animal, no a escala. Identifica los orgánulos y sigue las etapas.</p>
+</section>
+<section class="panel question" aria-label="Preguntas del recorrido" id="questionPanel">
+<div id="quiz">
+<p class="step-label" id="stepLabel"></p><h2 id="questionTitle" tabindex="-1"></h2><p class="scenario" id="scenario"></p>
+<div class="choices" id="choices" role="group" aria-labelledby="questionTitle"></div>
+<div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+<button id="next" type="button" class="primary" hidden>Continuar →</button>
+<div class="subactions"><button id="replay" type="button" hidden>↻ Repetir animación</button></div>
+</div>
+<div id="result" hidden><p class="step-label">RECORRIDO COMPLETADO</p><h2 tabindex="-1" id="resultTitle">¡La proteína ha salido de la célula!</h2><p>Has seguido la vía de secreción de una proteína soluble.</p><div class="score"><strong id="scoreText"></strong><span>aciertos al primer intento</span></div><div class="route" id="routeSummary"></div><p style="font-size:14px;color:var(--muted)" id="attemptText"></p><button id="replayLast" class="primary">↻ Ver de nuevo la exocitosis</button><div class="subactions"><button id="again">Realizar otra vez</button></div></div>
+</section>
+</div>
+<section class="panel after" id="reflection" hidden><h2>Ahora razona como en la PAU</h2><ol><li>¿Qué orgánulos estarán especialmente desarrollados en una célula especializada en secretar proteínas? Justifica tu respuesta.</li><li>¿Qué consecuencias tendría una alteración del funcionamiento del aparato de Golgi?</li><li>¿Atraviesa la proteína directamente la bicapa lipídica para salir de la célula? Explica qué ocurre con la membrana de la vesícula.</li><li>¿Seguiría este recorrido una proteína destinada a la matriz mitocondrial? Razona tu respuesta.</li></ol><h3>Idea clave</h3><p>La vía de secreción relaciona la síntesis en el RER, el procesamiento y la clasificación en el Golgi y la fusión de membranas durante la exocitosis.</p></section>
+<footer>Actividad de práctica y autoevaluación · Orientaciones PAU Andalucía 2026–2027: C.3.3 (transporte vesicular) y C.4.1 (orgánulos). No recopila datos del alumnado.</footer>
+</main>
+<script>
+"use strict";
+const steps = [
+{label:"Inicio de la síntesis", question:"¿Dónde comienza la traducción en el recorrido que estamos siguiendo?", scenario:"El ARNm está en el citosol. En este ejemplo seguimos una proteína cuya síntesis se inicia antes de que el ribosoma se asocie al RER.", choices:[["En una cisterna del aparato de Golgi","El Golgi modifica y clasifica proteínas, pero no las sintetiza."],["En un ribosoma libre del citosol",null],["En un lisosoma","Los lisosomas participan en la digestión intracelular, no en la traducción."]],correct:1,explanation:"En este recorrido, la traducción se inicia en un ribosoma libre. Una secuencia señal de la proteína naciente dirige el ribosoma hacia el RER. También puede iniciarse una nueva traducción en un ribosoma ya asociado al RER.",caption:"En esta vía, comienza la traducción en un ribosoma libre. La proteína naciente es de color naranja."},
+{label:"Retículo endoplasmático rugoso",question:"¿Qué ocurre al reconocerse la señal de direccionamiento al RER?",scenario:"La proteína naciente contiene una señal que permite dirigir el complejo ribosoma-ARNm al retículo.",choices:[["El ribosoma se asocia temporalmente al RER y la proteína entra en su lumen",null],["El ribosoma entra entero en el lumen del RER","El ribosoma permanece en la cara citosólica de la membrana; la cadena polipeptídica es la que pasa al lumen."],["El ribosoma se transforma en una vesícula","Las vesículas se forman a partir de membranas; los ribosomas son complejos de ARN y proteínas."]],correct:0,explanation:"El ribosoma se acopla a un canal proteico de la membrana del RER. La traducción continúa y la proteína soluble entra en el lumen, donde comienza su maduración. Al terminar, el ribosoma puede disociarse.",caption:"El ribosoma permanece en la cara citosólica; la proteína atraviesa el canal hacia el lumen del RER."},
+{label:"Salida del RER",question:"¿Cómo se desplaza la proteína del RER hacia el Golgi?",scenario:"La proteína se encuentra en el lumen del RER: debe conservarse en un compartimento membranoso.",choices:[["Por difusión libre en el citosol","Una proteína soluble de secreción permanece dentro del sistema de compartimentos membranosos."],["A través de un canal de la membrana plasmática","La membrana plasmática todavía no interviene en esta etapa."],["Mediante vesículas de transporte",null]],correct:2,explanation:"La proteína se incorpora al interior de una vesícula que brota del retículo. La vesícula se dirige hacia la región receptora del Golgi y entrega su contenido en la vía secretora.",caption:"La vesícula de transporte lleva la proteína en su interior desde el RER hacia el Golgi."},
+{label:"Aparato de Golgi",question:"¿Por qué región recibe el Golgi el material procedente del RER?",scenario:"La proteína debe procesarse y clasificarse antes de alcanzar su destino.",choices:[["Por la cara trans, la región de salida","La región trans clasifica y envía material a sus destinos. La recepción corresponde a la cara cis."],["Por la cara cis, la región de entrada",null],["Por el núcleo","El núcleo no es un compartimento de tránsito de la vía secretora."]],correct:1,explanation:"El material procedente del RER llega a la cara cis. Durante su paso por el Golgi, la proteína puede experimentar modificaciones, como cambios en sus glúcidos, y finalmente se clasifica.",caption:"El material entra por la cara cis y se procesa durante su tránsito. Se muestran posiciones sucesivas, no paso libre a través de las membranas."},
+{label:"Clasificación y salida del Golgi",question:"¿Cómo se dirige la proteína desde el Golgi a la membrana plasmática?",scenario:"La proteína ya ha sido procesada y su destino es el medio extracelular.",choices:[["En una vesícula de secreción que sale de la región trans",null],["En una vesícula que sale de la cara cis hacia el exterior","La región cis recibe material del RER. La salida hacia la vía secretora se organiza en la región trans."],["Mediante un lisosoma que digiere la proteína","La proteína de secreción se selecciona para exportarse, no para sufrir digestión lisosomal."]],correct:0,explanation:"En la región trans del Golgi, la proteína se clasifica y se incorpora al lumen de una vesícula de secreción que se desplaza hacia la membrana plasmática.",caption:"La vesícula de secreción, con la proteína en su lumen, se desplaza desde la región trans hacia la superficie celular."},
+{label:"Exocitosis",question:"¿Cómo se libera la proteína al medio extracelular?",scenario:"La vesícula de secreción ha llegado cerca de la membrana plasmática.",choices:[["Por endocitosis, incorporando material del exterior","La endocitosis incorpora material al interior; aquí se trata de liberar el contenido de una vesícula."],["Porque la proteína atraviesa directamente la bicapa lipídica","La proteína soluble no necesita atravesar directamente la bicapa: la fusión comunica el lumen de la vesícula con el exterior."],["Por exocitosis, mediante fusión de ambas membranas",null]],correct:2,explanation:"La membrana de la vesícula se fusiona con la membrana plasmática. El lumen se comunica con el medio extracelular y la proteína se libera. La membrana vesicular pasa a formar parte de la membrana plasmática. El transporte vesicular es un proceso que requiere energía.",caption:"La fusión abre una comunicación con el exterior: la proteína soluble sale y la membrana de la vesícula se incorpora a la plasmática."}
+];
+const $=id=>document.getElementById(id);
+let step=0, completed=0, answered=false, wrongThisStep=new Set(), errors=0, firstTry=0, animationId=0;
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let zoomed=false;
+function setProgress(){ $("progressBar").innerHTML=steps.map((_,i)=>'<div aria-hidden="true" class="seg '+(i<completed?'done':i===step&&completed<steps.length?'current':'')+'"></div>').join(""); $("progressBar").setAttribute("aria-valuenow",completed); $("progressText").textContent=completed===6?"6 de 6 completadas":"Etapa "+(step+1)+" de 6"; }
+function stopAnimation(){if(animationId)cancelAnimationFrame(animationId);animationId=0;$("movingVesicle").classList.remove("visible");}
+function showState(state){stopAnimation();for(let i=0;i<6;i++)$("stage"+i).classList.toggle("visible",i===state);$("membraneNormal").style.display=state===5?"none":"";for(let i=1;i<=5;i++){const t=$("trace"+i);t.style.display=state>=i?"":"none";t.classList.toggle("active",state===i);}
+ const locations=[[222,60],[231,132],[328,189],[399,211],[541,270],[681,270]];
+ const ring=$("focusRing");ring.classList.toggle("visible",state>=0&&state!==5);if(state>=0){ring.setAttribute("cx",locations[state][0]);ring.setAttribute("cy",locations[state][1]);ring.setAttribute("r",state===3?54:state===1?22:27);}
+ $("diagramCaption").textContent=state>=0?steps[state].caption:"Esquema simplificado de una célula animal, no a escala. Identifica los orgánulos y sigue las etapas.";
+}
+function animateStage(state){showState(state);if(reduceMotion.matches||![2,4,5].includes(state))return;const start=performance.now();const path=$("trace"+state);const len=path.getTotalLength();const moving=$("movingVesicle");$("stage"+state).classList.remove("visible");$("focusRing").classList.remove("visible");if(state===5)$("membraneNormal").style.display="";moving.classList.add("visible");
+ const duration=state===5?1050:1200;function frame(now){let p=Math.min(1,(now-start)/duration);let q=path.getPointAtLength(len*(p*p*(3-2*p)));moving.setAttribute("transform","translate("+q.x+" "+q.y+")");if(p<1)animationId=requestAnimationFrame(frame);else{animationId=0;showState(state)}}animationId=requestAnimationFrame(frame);}
+function renderQuestion(focus=false){answered=false;wrongThisStep=new Set();$("quiz").hidden=false;$("result").hidden=true;$("reflection").hidden=true;const item=steps[step];$("stepLabel").textContent="ETAPA "+(step+1)+" · "+item.label.toUpperCase();$("questionTitle").textContent=item.question;$("scenario").textContent=item.scenario;$("feedback").textContent="";$("feedback").className="feedback";$("next").hidden=true;$("replay").hidden=true;$("choices").replaceChildren();
+ item.choices.forEach(([label],i)=>{const b=document.createElement("button");b.type="button";b.className="choice";b.dataset.index=i;const letter=document.createElement("span");letter.className="letter";letter.textContent=String.fromCharCode(65+i);letter.setAttribute("aria-hidden","true");const txt=document.createElement("span");txt.textContent=label;b.append(letter,txt);b.addEventListener("click",()=>choose(i));$("choices").append(b);});
+ showState(step-1);setProgress();if(focus)$("questionTitle").focus({preventScroll:true});}
+function feedback(isCorrect,detail){const f=$("feedback");f.className="feedback "+(isCorrect?"good":"bad");f.replaceChildren();let lead=document.createElement("strong");lead.textContent=isCorrect?"✓ Correcto":"Aún no. Vuelve a intentarlo.";f.append(lead,document.createTextNode(detail));}
+function choose(i){if(answered||wrongThisStep.has(i))return;const item=steps[step], buttons=[...$("choices").children];if(i!==item.correct){wrongThisStep.add(i);errors++;buttons[i].classList.add("incorrect");buttons[i].disabled=true;feedback(false,item.choices[i][1]);const next=buttons.find(b=>!b.disabled);if(next)next.focus({preventScroll:true});return;}
+ answered=true;completed=step+1;if(wrongThisStep.size===0)firstTry++;buttons.forEach((b,j)=>{b.disabled=true;b.classList.add(j===i?"correct":wrongThisStep.has(j)?"incorrect":"other")});feedback(true,item.explanation);animateStage(step);setProgress();$("next").textContent=step===5?"Finalizar recorrido →":"Siguiente etapa →";$("next").hidden=false;$("replay").hidden=![2,4,5].includes(step);$("next").focus({preventScroll:true});}
+function finish(){stopAnimation();showState(5);$("quiz").hidden=true;$("result").hidden=false;$("reflection").hidden=false;$("scoreText").textContent=firstTry+" de 6";$("attemptText").textContent=errors===0?"Completaste el recorrido sin errores.":"Respuestas incorrectas durante la práctica: "+errors+". Puedes repetir la actividad para consolidar el recorrido.";$("routeSummary").replaceChildren();["Ribosoma","RER","Vesícula","Golgi","Vesícula de secreción","Exocitosis"].forEach((label,i)=>{if(i>0){const a=document.createElement("b");a.textContent="→";a.setAttribute("aria-hidden","true");$("routeSummary").append(a)}const span=document.createElement("span");span.textContent=label;$("routeSummary").append(span)});$("resultTitle").focus({preventScroll:true});}
+function reset(){step=0;completed=0;errors=0;firstTry=0;renderQuestion(true);}
+$("next").addEventListener("click",()=>{if(!answered)return;if(step===5)finish();else{step++;renderQuestion(true)}});
+$("replay").addEventListener("click",()=>{if(answered)animateStage(step)});
+$("replayLast").addEventListener("click",()=>animateStage(5));
+$("restart").addEventListener("click",reset);$("again").addEventListener("click",reset);
+$("zoom").addEventListener("click",()=>{zoomed=!zoomed;$("diagramScroller").classList.toggle("zoom",zoomed);$("zoom").setAttribute("aria-pressed",String(zoomed));$("zoom").textContent=zoomed?"Ajustar esquema":"Ampliar esquema";if(!zoomed)$("diagramScroller").scrollLeft=0;});
+renderQuestion();
+</script>
+</body>
+</html>
