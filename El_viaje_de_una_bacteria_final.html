@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El viaje de una bacteria: fagocitosis y digestión intracelular</title>
+  <style>
+    /* ===== VARIABLES Y PALETA DE LABORATORIO / ATLAS DE BIOLOGÍA ===== */
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #eef3f9;
+      --border: #dbe4ef;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --membrane: #0d9488;
+      --membrane-dark: #0f766e;
+      --membrane-soft: #ccfbf1;
+      --lysosome: #9333ea;
+      --lysosome-soft: #f3e8ff;
+      --bacteria: #d97706;
+      --bacteria-light: #fef3c7;
+      --er: #4f46e5;
+      --er-soft: #e0e7ff;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --error: #b91c1c;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== CABECERA ===== */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.1rem, 2vw, 1.45rem);
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .pill-blue {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .btn-purple {
+      background: var(--lysosome-soft);
+      color: var(--lysosome);
+      border-color: #d8b4fe;
+    }
+
+    .btn-purple:hover:not(:disabled),
+    .btn-purple.active {
+      background: var(--lysosome);
+      color: #ffffff;
+      border-color: var(--lysosome);
+    }
+
+    /* ===== CONTENEDOR PRINCIPAL ===== */
+    .main {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+    }
+
+    /* Barra de progreso */
+    .progress-bar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-steps {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .step-dot {
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .step-dot.completed {
+      background: var(--membrane);
+    }
+
+    .step-dot.active {
+      background: var(--primary);
+      transform: scaleY(1.2);
+    }
+
+    /* Layout en 2 columnas */
+    .workspace {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    /* ===== COLUMNA IZQUIERDA: ESCENARIO SVG ===== */
+    .stage-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fafcff;
+    }
+
+    .stage-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .svg-container {
+      width: 100%;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef4fc 100%);
+      position: relative;
+    }
+
+    .svg-container { overflow-x:auto; }
+    @media (max-width: 700px) { .svg-container svg { min-width: 660px; } }
+    .svg-container svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .stage-controls {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      background: #fafcff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Aviso del recorrido secundario */
+    .pathway-banner {
+      display: none;
+      margin: 0 18px 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--er-soft);
+      border: 1px solid #c7d2fe;
+      color: #312e81;
+      font-size: 0.86rem;
+    }
+
+    .pathway-banner.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .pathway-banner strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+    }
+
+    /* ===== COLUMNA DERECHA: PANEL DIDÁCTICO ===== */
+    .panel-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .etapa-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .panel-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .panel-desc {
+      font-size: 0.95rem;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .pau-box {
+      background: var(--surface-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #1e293b;
+    }
+
+    .pau-box-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .quiz-block {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .quiz-question {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-family: inherit;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-letter {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: #22c55e;
+      color: #14532d;
+    }
+
+    .option-btn.correct .option-letter {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: var(--error-bg);
+      border-color: #ef4444;
+      color: #7f1d1d;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .feedback.ok {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: #14532d;
+    }
+
+    .feedback.err {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: #7f1d1d;
+    }
+
+    .panel-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 6px;
+    }
+
+    /* ===== PANTALLA FINAL ===== */
+    .summary-screen {
+      display: none;
+      max-width: 960px;
+      margin: 0 auto;
+      gap: 20px;
+      flex-direction: column;
+    }
+
+    .summary-screen.show {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .summary-hero {
+      padding: 28px;
+      text-align: center;
+    }
+
+    .summary-hero h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .summary-hero p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .stat-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .pau-questions-card {
+      padding: 24px 28px;
+    }
+
+    .pau-questions-card h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .pau-questions-card .subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .pau-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      list-style: none;
+      counter-reset: pau-counter;
+    }
+
+    .pau-list li {
+      counter-increment: pau-counter;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--er);
+      border-radius: 10px;
+      padding: 14px 16px 14px 48px;
+      position: relative;
+      font-size: 0.94rem;
+      color: #1e293b;
+    }
+
+    .pau-list li::before {
+      content: counter(pau-counter);
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--er);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center;
+      padding: 18px 20px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      margin-top: 24px;
+    }
+
+    /* ===== ANIMACIONES SVG ===== */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseStroke {
+      0%, 100% { stroke-opacity: 1; }
+      50% { stroke-opacity: 0.45; }
+    }
+
+    @keyframes travelDash {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .anim-fade {
+      transition: opacity 0.18s ease;
+    }
+
+    #bacteriaGroup, #phagosomeGroup, #lysosomePrimary, #phagolysosomeGroup, #pseudopodsGroup, #receptorsGroup, #digestionDebris { transition:none; }
+    @media (prefers-reduced-motion: reduce) { .anim-fade,.pathway-flow,.highlight-ring { animation:none!important; transition:none!important; } }
+    .pathway-flow {
+      stroke-dasharray: 8 6;
+      animation: travelDash 1.1s linear infinite;
+    }
+
+    .svg-label {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      fill: #0f172a;
+    }
+
+    .svg-sublabel {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      fill: #475569;
+    }
+
+    .svg-label-bg {
+      fill: rgba(255, 255, 255, 0.94);
+      stroke: #cbd5e1;
+      stroke-width: 1;
+      rx: 6;
+    }
+
+    .highlight-ring {
+      animation: pulseStroke 1.6s ease-in-out infinite;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .header-inner {
+        padding: 12px 14px;
+      }
+      .main {
+        padding: 12px;
+      }
+      .panel-body {
+        padding: 16px;
+      }
+      .stage-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .stage-controls .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== CABECERA ===== -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>El viaje de una bacteria: fagocitosis y digestión intracelular</h1>
+        <p>Biología 2.º Bachillerato · Orientaciones PAU Andalucía 2026-2027</p>
+      </div>
+      <div class="header-stats">
+        <span class="pill pill-blue" id="progressPill">Etapa 1 de 6</span>
+        <span class="pill" id="scorePill">Primer intento: 0 · Intentos: 0</span>
+        <button type="button" class="btn btn-purple" id="togglePathwayTop">
+          Recorrido secundario: Origen de las hidrolasas (RER → Golgi)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <main class="main">
+    <!-- Barra de progreso -->
+    <div class="progress-bar-wrap" aria-label="Progreso de la actividad">
+      <div class="progress-steps" id="progressSteps">
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+    </div>
+
+    <!-- Área de trabajo en dos columnas -->
+    <section class="workspace" id="workspace">
+      <!-- COLUMNA IZQUIERDA (60%): ESCENARIO SVG -->
+      <div class="card">
+        <div class="stage-header">
+          <span class="stage-badge" id="svgStageBadge">Etapa 1 · Reconocimiento</span>
+          <div class="legend" aria-label="Leyenda de colores">
+            <span class="legend-item"><span class="swatch" style="background:#0d9488"></span>Membrana / Fagosoma</span>
+            <span class="legend-item"><span class="swatch" style="background:#0284c7"></span>Actina</span>
+            <span class="legend-item"><span class="swatch" style="background:#d97706"></span>Bacteria</span>
+            <span class="legend-item"><span class="swatch" style="background:#9333ea"></span>Lisosoma / Hidrolasas</span>
+            <span class="legend-item"><span class="swatch" style="background:#16a34a"></span>Sustancias aprovechables</span>
+            <span class="legend-item"><span class="swatch" style="background:#78350f"></span>Restos no digeribles</span>
+            <span class="legend-item"><span class="swatch" style="background:#4f46e5"></span>RER / Golgi</span>
+          </div>
+        </div>
+
+        <div class="svg-container" tabindex="0" aria-label="Esquema de la célula. Desplázalo horizontalmente si lo necesitas.">
+          <svg id="cellSvg" viewBox="0 0 820 530" role="img" aria-label="Ilustración científica interactiva de un macrófago realizando fagocitosis y digestión intracelular">
+            <defs>
+              <radialGradient id="cytoGrad" cx="55%" cy="55%" r="60%">
+                <stop offset="0%" stop-color="#f0f9ff" />
+                <stop offset="100%" stop-color="#dbeafe" />
+              </radialGradient>
+              <radialGradient id="nucGrad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#c7d2fe" />
+                <stop offset="100%" stop-color="#818cf8" />
+              </radialGradient>
+              <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+              </marker>
+              <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
+              </marker>
+              <marker id="arrowBrown" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#78350f" />
+              </marker>
+            </defs>
+
+            <!-- Fondo extracelular -->
+            <rect x="0" y="0" width="820" height="530" fill="#f8fafc" />
+            <text x="580" y="28" class="svg-sublabel" fill="#64748b">MEDIO EXTRACELULAR</text>
+
+            <!-- ===== CÉLULA FAGOCÍTICA (MACRÓFAGO) ===== -->
+            <g id="cellBody">
+              <!-- Contorno continuo normal (etapas 1 a 5) -->
+              <path id="membraneOuter"
+                d="M 115,175 Q 130,125 178,125 L 664,125 Q 755,138 765,245 Q 805,355 745,442 Q 700,480 610,480 H 244 Q 130,480 93,422 Q 55,360 67,270 Q 74,211 115,175 Z"
+                fill="url(#cytoGrad)" stroke="#0f766e" stroke-width="6" stroke-linejoin="round" />
+              <path id="membraneInner"
+                d="M 115,175 Q 130,125 178,125 L 664,125 Q 755,138 765,245 Q 805,355 745,442 Q 700,480 610,480 H 244 Q 130,480 93,422 Q 55,360 67,270 Q 74,211 115,175 Z"
+                fill="none" stroke="#5eead4" stroke-width="2.5" stroke-linejoin="round" />
+              <text x="680" y="412" text-anchor="middle" class="svg-sublabel" fill="#0f766e">CITOSOL</text>
+            </g>
+
+            <!-- ===== PSEUDÓPODOS (Etapa 2) ===== -->
+            <g id="pseudopodsGroup" class="anim-fade" style="opacity:0">
+              <g id="actinFilaments" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="6 4" stroke-linecap="round">
+                <path d="M 166,145 Q 164,105 180,77" fill="none" />
+                <path d="M 175,151 Q 174,113 187,92" fill="none" />
+                <path d="M 299,145 Q 303,105 287,77" fill="none" />
+                <path d="M 290,151 Q 292,113 279,92" fill="none" />
+              </g>
+              <text x="327" y="88" class="svg-label">Pseudópodos</text>
+              <path d="M 326,92 L 299,82" fill="none" stroke="#475569" stroke-width="1.3"/>
+              <text x="326" y="111" class="svg-sublabel">Actina</text>
+              <path d="M 324,115 L 294,117" fill="none" stroke="#475569" stroke-width="1.3"/>
+            </g>
+
+            <!-- ===== RECEPTORES DE MEMBRANA (Etapa 1) ===== -->
+            <g id="receptorsGroup" class="anim-fade" style="opacity:1">
+              <path d="M 209,125 V 112 M 209,112 L 203,106 M 209,112 L 215,106" stroke="#0f766e" stroke-width="3" fill="none" stroke-linecap="round" />
+              <path d="M 233,125 V 112 M 233,112 L 227,106 M 233,112 L 239,106" stroke="#0f766e" stroke-width="3" fill="none" stroke-linecap="round" />
+              <path d="M 257,125 V 112 M 257,112 L 251,106 M 257,112 L 263,106" stroke="#0f766e" stroke-width="3" fill="none" stroke-linecap="round" />
+            </g>
+
+            <!-- ===== NÚCLEO + ENVOLTURA NUCLEAR + RER ===== -->
+            <g id="nucleusAndER">
+              <ellipse cx="595" cy="340" rx="82" ry="62" fill="url(#nucGrad)" stroke="#3730a3" stroke-width="4" />
+              <ellipse cx="595" cy="340" rx="76" ry="56" fill="none" stroke="#c7d2fe" stroke-width="1.5" stroke-dasharray="10 6" />
+              <circle cx="578" cy="332" r="18" fill="#4338ca" opacity="0.55" />
+              <text x="595" y="346" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">Núcleo</text>
+
+              <!-- Retículo Endoplasmático Rugoso (RER) -->
+              <g id="rerGroup">
+                <path d="M 522,300 C 480,295 470,335 495,355 C 512,368 518,378 492,388 C 460,400 450,360 468,325"
+                  fill="none" stroke="#4f46e5" stroke-width="10" stroke-linecap="round" />
+                <path d="M 522,300 C 480,295 470,335 495,355 C 512,368 518,378 492,388 C 460,400 450,360 468,325"
+                  fill="none" stroke="#e0e7ff" stroke-width="4" stroke-linecap="round" />
+                <path d="M 518,376 C 485,405 498,432 548,428 C 585,425 605,412 612,400"
+                  fill="none" stroke="#4f46e5" stroke-width="9" stroke-linecap="round" />
+                <path d="M 518,376 C 485,405 498,432 548,428 C 585,425 605,412 612,400"
+                  fill="none" stroke="#e0e7ff" stroke-width="3.5" stroke-linecap="round" />
+                <g fill="#312e81">
+                  <circle cx="486" cy="298" r="2.8" />
+                  <circle cx="473" cy="316" r="2.8" />
+                  <circle cx="468" cy="336" r="2.8" />
+                  <circle cx="478" cy="356" r="2.8" />
+                  <circle cx="497" cy="364" r="2.8" />
+                  <circle cx="482" cy="390" r="2.8" />
+                  <circle cx="498" cy="415" r="2.8" />
+                  <circle cx="522" cy="428" r="2.8" />
+                  <circle cx="552" cy="431" r="2.8" />
+                  <circle cx="584" cy="423" r="2.8" />
+                </g>
+              </g>
+            </g>
+
+            <!-- ===== APARATO DE GOLGI (CIS → TRANS) ===== -->
+            <g id="golgiGroup">
+              <path d="M 412,240 Q 445,222 480,242" fill="none" stroke="#6366f1" stroke-width="11" stroke-linecap="round" />
+              <path d="M 412,240 Q 445,222 480,242" fill="none" stroke="#e0e7ff" stroke-width="4" stroke-linecap="round" />
+              <path d="M 405,260 Q 445,240 486,262" fill="none" stroke="#4f46e5" stroke-width="11" stroke-linecap="round" />
+              <path d="M 405,260 Q 445,240 486,262" fill="none" stroke="#e0e7ff" stroke-width="4" stroke-linecap="round" />
+              <path d="M 400,282 Q 445,260 490,284" fill="none" stroke="#4338ca" stroke-width="11" stroke-linecap="round" />
+              <path d="M 400,282 Q 445,260 490,284" fill="none" stroke="#e0e7ff" stroke-width="4" stroke-linecap="round" />
+              <text x="492" y="294" class="svg-sublabel" fill="#3730a3">cis</text>
+              <text x="380" y="244" class="svg-sublabel" fill="#7c3aed">trans</text>
+            </g>
+
+            <!-- ===== RECORRIDO SECUNDARIO: RER → GOLGI → LISOSOMA ===== -->
+            <g id="secondaryPathway" class="anim-fade" style="opacity:0; pointer-events:none">
+              <path d="M 468,320 Q 465,302 456,288" fill="none" stroke="#7c3aed" stroke-width="3.5" class="pathway-flow" marker-end="url(#arrowPurple)" />
+              <circle cx="463" cy="306" r="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2" />
+              <circle cx="461" cy="305" r="1.8" fill="#9333ea" />
+              <circle cx="466" cy="307" r="1.8" fill="#9333ea" />
+              <path d="M 405,242 Q 380,230 370,244" fill="none" stroke="#7c3aed" stroke-width="3.5" class="pathway-flow" marker-end="url(#arrowPurple)" />
+              <circle cx="485" cy="355" r="38" fill="none" stroke="#4f46e5" stroke-width="3" class="highlight-ring" />
+              <ellipse cx="445" cy="260" rx="54" ry="38" fill="none" stroke="#7c3aed" stroke-width="3" class="highlight-ring" />
+            </g>
+
+            <!-- ===== LISOSOMA PRIMARIO (Etapas 1-3) ===== -->
+            <g id="lysosomePrimary" class="anim-fade" transform="translate(348, 226)">
+              <circle cx="0" cy="0" r="22" fill="#f3e8ff" stroke="#9333ea" stroke-width="3.5" />
+              <circle cx="-7" cy="-5" r="3.2" fill="#9333ea" />
+              <circle cx="6" cy="-7" r="3.2" fill="#c026d3" />
+              <circle cx="8" cy="6" r="3.2" fill="#9333ea" />
+              <circle cx="-6" cy="7" r="3.2" fill="#c026d3" />
+              <circle cx="0" cy="0" r="2.8" fill="#7e22ce" />
+              <text x="0" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7e22ce">Lisosoma primario</text>
+            </g>
+
+            <!-- ===== FAGOSOMA (Etapa 3) ===== -->
+            <g id="phagosomeGroup" class="anim-fade" style="opacity:0" transform="translate(245, 250)">
+              <circle cx="0" cy="0" r="38" fill="#e0f2fe" stroke="#0f766e" stroke-width="4.5" />
+              <circle cx="0" cy="0" r="33" fill="none" stroke="#5eead4" stroke-width="2" /><text x="0" y="-49" text-anchor="middle" class="svg-label">Fagosoma</text>
+            </g>
+
+            <!-- ===== FUSIÓN: lumen común con un único contorno ===== -->
+            <g id="fusionGroup" style="opacity:0">
+              <path id="fusionOuterPath" d="" fill="#fae8ff" stroke="#7e22ce" stroke-width="4.5" stroke-linejoin="round" />
+              <path id="fusionInnerPath" d="" fill="none" stroke="#c084fc" stroke-width="1.7" stroke-linejoin="round" />
+              <g id="fusionEnzymes" fill="#9333ea">
+                <circle cx="0" cy="0" r="3.5"/><circle cx="0" cy="0" r="3.5" fill="#c026d3"/><circle cx="0" cy="0" r="3.5"/><circle cx="0" cy="0" r="3.5" fill="#c026d3"/><circle cx="0" cy="0" r="3.2"/>
+              </g>
+              <text id="fusionLabelResult" x="245" y="187" text-anchor="middle" class="svg-label">Fagolisosoma (lisosoma secundario)</text>
+            </g>
+            <g id="fusionCaption" style="opacity:0">
+              <rect x="101" y="337" width="337" height="46" rx="8" fill="#fff" stroke="#cbd5e1"/>
+              <text id="fusionPhase" x="116" y="355" font-size="12" font-weight="800" fill="#6d28d9"></text>
+              <text id="fusionDetail" x="116" y="372" font-size="10.5" fill="#334155"></text>
+            </g>
+
+            <!-- ===== FAGOLISOSOMA / LISOSOMA SECUNDARIO (Etapas 5 y 6) ===== -->
+            <g id="phagolysosomeGroup" class="anim-fade" style="opacity:0" transform="translate(275, 250)">
+              <ellipse cx="0" cy="0" rx="48" ry="42" fill="#fae8ff" stroke="#7e22ce" stroke-width="4.5" />
+              <ellipse cx="0" cy="0" rx="44" ry="38" fill="none" stroke="#c084fc" stroke-width="1.8" />
+              <g id="activeEnzymes">
+                <circle cx="-22" cy="-14" r="3.6" fill="#9333ea" />
+                <circle cx="24" cy="-12" r="3.6" fill="#c026d3" />
+                <circle cx="-18" cy="18" r="3.6" fill="#c026d3" />
+                <circle cx="20" cy="18" r="3.6" fill="#9333ea" />
+                <circle cx="0" cy="-24" r="3.2" fill="#7e22ce" />
+                <circle cx="0" cy="24" r="3.2" fill="#7e22ce" />
+              </g>
+              <text x="0" y="-50" text-anchor="middle" font-size="11" font-weight="800" fill="#7e22ce">pH ácido (H⁺)</text><text x="0" y="57" text-anchor="middle" class="svg-label">Fagolisosoma</text>
+            </g>
+
+            <!-- ===== FRAGMENTOS DE DIGESTIÓN (Etapa 5) ===== -->
+            <g id="digestionDebris" class="anim-fade" style="opacity:0" transform="translate(275, 250)">
+              <!-- Restos no digeribles (marrón/naranja oscuro) -->
+              <rect x="-16" y="-8" width="12" height="7" rx="3" fill="#78350f" stroke="#451a03" stroke-width="1.2" transform="rotate(-18 -10 -4)" />
+              <rect x="6" y="-10" width="11" height="7" rx="3" fill="#9a3412" stroke="#451a03" stroke-width="1.2" transform="rotate(24 11 -6)" />
+              <rect x="-8" y="6" width="14" height="6" rx="3" fill="#78350f" stroke="#451a03" stroke-width="1.2" transform="rotate(12 -1 9)" />
+              <!-- Sustancias aprovechables (verde) -->
+              <circle cx="14" cy="10" r="4" fill="#16a34a" />
+              <circle cx="-18" cy="6" r="3.8" fill="#22c55e" />
+              <circle cx="2" cy="-2" r="3.5" fill="#16a34a" />
+            </g>
+
+            <!-- ===== BACTERIA (SIN FLAGELO, SIEMPRE VISIBLE EN SU CAPA SUPERIOR) ===== -->
+            <g id="bacteriaGroup" class="anim-fade" transform="translate(215, 48)">
+              <!-- Cuerpo bacilar -->
+              <rect x="-24" y="-11" width="48" height="22" rx="11" fill="#f59e0b" stroke="#b45309" stroke-width="2.8" />
+              <!-- Detalle interno (nucleoide / plásmido) -->
+              <ellipse cx="-6" cy="0" rx="10" ry="5" fill="#fef3c7" opacity="0.9" />
+              <circle cx="10" cy="-2" r="3" fill="#fef3c7" opacity="0.9" />
+              <text id="bacteriaLabel" x="0" y="-18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">Bacteria</text>
+            </g>
+
+            <!-- ===== TRES DESTINOS DE LOS PRODUCTOS ===== -->
+            <g id="nutrientsGroup" style="opacity:0">
+              <rect x="308" y="270" width="11" height="8" rx="3" fill="#15803d" stroke="#fff" stroke-width="1.2" transform="rotate(42 313 274)"/>
+              <path d="M 298,268 Q 322,280 352,313" fill="none" stroke="#16a34a" stroke-width="2.6" marker-end="url(#arrowGreen)" stroke-dasharray="4 3"/>
+              <g fill="#16a34a"><circle cx="347" cy="302" r="4"/><circle cx="374" cy="319" r="4"/><circle cx="363" cy="336" r="4"/><circle cx="393" cy="308" r="4"/></g>
+              <text x="363" y="353" text-anchor="middle" font-size="11.5" font-weight="800" fill="#15803d">1. Al citosol</text>
+              <text x="363" y="367" text-anchor="middle" font-size="10" font-weight="600" fill="#15803d">por transportadores</text>
+              <path d="M 329,348 Q 321,315 313,279" fill="none" stroke="#15803d" stroke-width="1.1"/>
+            </g>
+            <!-- Vesículas de transporte: durante la salida aún están cerradas, luego se abren al exterior. -->
+            <g id="usefulVesicle" style="opacity:0" transform="translate(305,300)">
+              <circle r="23" fill="#dcfce7" stroke="#0f766e" stroke-width="3.5"/>
+              <circle r="20" fill="none" stroke="#5eead4" stroke-width="1.5"/>
+              <g fill="#16a34a"><circle cx="-7" cy="-6" r="4"/><circle cx="6" cy="1" r="4"/><circle cx="-3" cy="9" r="3.5"/></g>
+            </g>
+            <g id="residualVesicle" style="opacity:0" transform="translate(240,300)">
+              <circle r="23" fill="#fef3c7" stroke="#0f766e" stroke-width="3.5"/>
+              <circle r="20" fill="none" stroke="#5eead4" stroke-width="1.5"/>
+              <rect x="-10" y="-8" width="10" height="6" rx="2" fill="#78350f"/><circle cx="7" cy="7" r="4" fill="#78350f"/>
+            </g>
+            <!-- Aberturas reales: las dos cavidades son parte del contorno de la membrana plasmática. -->
+            <g id="exocytosisNutrientsGroup" style="opacity:0">
+              <g fill="#16a34a"><circle cx="393" cy="450" r="4"/><circle cx="406" cy="458" r="4"/><circle cx="391" cy="508" r="4"/><circle cx="407" cy="515" r="4"/></g>
+              <path d="M 400,463 V 500" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)" stroke-dasharray="4 3"/>
+              <text x="400" y="405" text-anchor="middle" font-size="11.5" font-weight="800" fill="#15803d">2. Exocitosis</text>
+              <text x="400" y="419" text-anchor="middle" font-size="10.5" fill="#15803d">sustancias útiles</text>
+            </g>
+            <g id="exocytosisGroup" style="opacity:0">
+              <rect x="257" y="446" width="10" height="6" rx="2" fill="#78350f"/>
+              <circle cx="270" cy="458" r="4" fill="#78350f"/>
+              <path d="M 265,463 V 500" fill="none" stroke="#78350f" stroke-width="2.5" marker-end="url(#arrowBrown)" stroke-dasharray="4 3"/>
+              <rect x="252" y="507" width="11" height="7" rx="2.5" fill="#78350f"/><circle cx="273" cy="514" r="4" fill="#78350f"/>
+              <text x="255" y="405" text-anchor="middle" font-size="11.5" font-weight="800" fill="#78350f">3. Cuerpo residual</text>
+              <text x="255" y="419" text-anchor="middle" font-size="10.5" fill="#78350f">exocitosis de restos</text>
+            </g>
+
+            <!-- ===== RÓTULOS FIJOS Y DINÁMICOS ===== -->
+            <g id="labelsLayer">
+              <rect x="615" y="88" width="152" height="24" class="svg-label-bg" />
+              <text x="691" y="105" text-anchor="middle" class="svg-label" fill="#0f766e">Membrana plasmática</text><path d="M 691,112 L 691,131" fill="none" stroke="#475569" stroke-width="1.2"/>
+
+              <rect x="505" y="446" width="136" height="24" class="svg-label-bg" />
+              <text x="573" y="463" text-anchor="middle" class="svg-label" fill="#4f46e5">RER (con ribosomas)</text>
+
+              <rect x="382" y="170" width="128" height="24" class="svg-label-bg" />
+              <text x="446" y="187" text-anchor="middle" class="svg-label" fill="#4338ca">Aparato de Golgi</text>
+
+              <g id="dynamicLabel" transform="translate(16, 10)">
+                <rect x="0" y="0" width="230" height="44" rx="8" fill="#1d4ed8" />
+                <text id="dynTitle" x="12" y="19" font-size="11.5" font-weight="800" fill="#ffffff">Etapa 1: Reconocimiento</text>
+                <text id="dynSub" x="12" y="34" font-size="10.5" font-weight="500" fill="#dbeafe">Receptores de membrana</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Banner explicativo del recorrido secundario -->
+        <div class="pathway-banner" id="pathwayBanner">
+          <strong>Recorrido secundario: Origen de las hidrolasas ácidas</strong>
+          1. Síntesis en los ribosomas asociados al <b>RER</b> →
+          2. Transporte vesicular hacia la cara <i>cis</i> del <b>Aparato de Golgi</b> →
+          3. Clasificación de las hidrolasas en la cara <i>trans</i> y transporte hacia el sistema endosomal y lisosomal. En el modelo clásico, un <b>lisosoma primario</b> se fusiona con el fagosoma. Las flechas de este recorrido se muestran en las tres primeras etapas.
+        </div>
+
+        <div class="stage-controls">
+          <button type="button" class="btn btn-secondary" id="replayBtn">
+            ↻ Repetir animación de esta etapa
+          </button>
+          <button type="button" class="btn btn-purple" id="togglePathwayBottom">
+            Ver recorrido secundario: RER → Golgi → Lisosoma
+          </button>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA (40%): PANEL DIDÁCTICO INTERACTIVO -->
+      <aside class="card">
+        <div class="panel-body">
+          <div>
+            <span class="etapa-tag" id="etapaTag">Etapa 1 de 6</span>
+            <h2 class="panel-title" id="panelTitle">Reconocimiento y captura de la bacteria</h2>
+          </div>
+
+          <p class="panel-desc" id="panelDesc"></p>
+
+          <div class="pau-box">
+            <div class="pau-box-title">Concepto clave PAU Andalucía</div>
+            <div id="pauConcept"></div>
+          </div>
+
+          <div class="quiz-block">
+            <div class="quiz-question" id="quizQuestion"></div>
+            <div class="options-list" id="optionsList"></div>
+            <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="panel-footer">
+            <button type="button" class="btn btn-primary" id="nextBtn" disabled>
+              Siguiente etapa →
+            </button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ===== PANTALLA FINAL ===== -->
+    <section class="summary-screen" id="summaryScreen">
+      <div class="card summary-hero">
+        <h2>¡Actividad completada!</h2>
+        <p>Has recorrido todas las etapas de la fagocitosis y digestión intracelular de una bacteria.</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-value" id="statFirstTry">0 / 6</div>
+            <div class="stat-label">Aciertos al primer intento</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="statAttempts">0</div>
+            <div class="stat-label">Intentos totales</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="statAccuracy">0%</div>
+            <div class="stat-label">Porcentaje de precisión</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
+          <button type="button" class="btn btn-primary" id="restartBtn">↻ Repetir la actividad</button>
+        </div>
+      </div>
+
+      <div class="card pau-questions-card">
+        <h3>Preguntas de razonamiento tipo PAU (Andalucía 2026-2027)</h3>
+        <p class="subtitle">Cuestiones abiertas para trabajar en clase o en el cuaderno (sin soluciones mostradas):</p>
+        <ol class="pau-list">
+          <li>Si una mutación bloquea las bombas de protones (H⁺) de la membrana del fagolisosoma, ¿cómo afectaría a la digestión de la bacteria y por qué?</li>
+          <li>Explica la relación funcional entre el retículo endoplasmático rugoso, el aparato de Golgi y los lisosomas en una célula fagocítica.</li>
+          <li>¿Qué diferencia fundamental existe entre heterofagia y autofagia? Pon un ejemplo celular de cada proceso.</li>
+          <li>En la etapa final se produce exocitosis de los restos. Explica cómo se relaciona este proceso con la renovación de la membrana plasmática.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Material educativo offline · Biología 2.º de Bachillerato · Sin cookies ni recopilación de datos personales · Listo para GitHub Pages y Google Classroom.
+  </footer>
+
+  <script>
+    // ===== DATOS CIENTÍFICOS Y DIDÁCTICOS DE LAS 6 ETAPAS =====
+    const stages = [
+      {
+        badge: "Etapa 1 · Reconocimiento",
+        dynTitle: "Etapa 1: Reconocimiento",
+        dynSub: "Receptores de membrana",
+        title: "Reconocimiento y captura de la bacteria",
+        desc: "Una célula fagocítica (como un macrófago) detecta a la bacteria en el medio extracelular gracias a proteínas receptoras específicas situadas en su membrana plasmática. La unión entre los receptores y las moléculas de la superficie bacteriana desencadena la señal intracelular que inicia la fagocitosis.",
+        pau: "La membrana plasmática participa en el reconocimiento celular gracias a sus glucoproteínas y receptores de membrana.",
+        question: "¿Qué estructura de la célula fagocítica permite reconocer y unirse específicamente a la bacteria antes de englobarla?",
+        options: [
+          {
+            text: "Los ribosomas libres del citosol.",
+            correct: false,
+            feedback: "Incorrecto. Los ribosomas se encuentran en el interior celular y su función es la síntesis de proteínas, no el reconocimiento externo."
+          },
+          {
+            text: "Los receptores específicos situados en la membrana plasmática.",
+            correct: true,
+            feedback: "¡Correcto! Los receptores de la membrana plasmática reconocen moléculas de la bacteria (o anticuerpos unidos a ella) y activan la respuesta fagocítica."
+          },
+          {
+            text: "La cromatina del interior del núcleo.",
+            correct: false,
+            feedback: "Incorrecto. La cromatina contiene el material genético (ADN) en el núcleo y no tiene contacto directo con el medio extracelular."
+          }
+        ]
+      },
+      {
+        badge: "Etapa 2 · Pseudópodos y actina",
+        dynTitle: "Etapa 2: Pseudópodos",
+        dynSub: "Citoesqueleto de actina",
+        title: "Emisión de pseudópodos",
+        desc: "Tras el reconocimiento, la membrana plasmática se deforma y emite prolongaciones llamadas pseudópodos que rodean progresivamente a la bacteria. Este movimiento requiere la polimerización activa de los microfilamentos de actina del citoesqueleto situados justo bajo la membrana.",
+        pau: "Relaciona la emisión de pseudópodos con la dinámica de los microfilamentos de actina (y el consumo de ATP).",
+        question: "¿Qué componente del citoesqueleto es responsable directo de impulsar la emisión de pseudópodos?",
+        options: [
+          {
+            text: "Los microfilamentos de actina.",
+            correct: true,
+            feedback: "¡Exacto! La polimerización y reorganización de los filamentos de actina empuja la membrana plasmática formando los pseudópodos."
+          },
+          {
+            text: "La lámina nuclear.",
+            correct: false,
+            feedback: "Incorrecto. La lámina nuclear está formada por filamentos intermedios que dan soporte a la envoltura nuclear, no a la membrana plasmática."
+          },
+          {
+            text: "Los centríolos del centrosoma.",
+            correct: false,
+            feedback: "Incorrecto. Los centríolos participan en la organización de microtúbulos; los pseudópodos dependen principalmente de la actina."
+          }
+        ]
+      },
+      {
+        badge: "Etapa 3 · Fagosoma",
+        dynTitle: "Etapa 3: Fagosoma",
+        dynSub: "Vesícula de endocitosis",
+        title: "Fagocitosis y formación del fagosoma",
+        desc: "Los extremos de los pseudópodos se encuentran y se fusionan, recuperando la continuidad de la membrana plasmática. La bacteria queda así separada del citosol, dentro de una gran vesícula membranosa denominada fagosoma (vacuola fagocítica).",
+        pau: "La fagocitosis es un tipo de endocitosis en el que se incorpora material sólido o de gran tamaño en una vesícula rodeada por membrana derivada de la plasmática.",
+        question: "¿Cómo se denomina la vesícula que contiene a la bacteria recién incorporada a la célula?",
+        options: [
+          {
+            text: "Lisosoma primario.",
+            correct: false,
+            feedback: "Incorrecto. El lisosoma primario del modelo clásico contiene enzimas hidrolíticas sintetizadas en el RER y clasificadas en el Golgi, no la bacteria recién fagocitada."
+          },
+          {
+            text: "Fagosoma (vacuola fagocítica).",
+            correct: true,
+            feedback: "¡Muy bien! El fagosoma es la vesícula formada a partir de la membrana plasmática que encierra la bacteria antes de fusionarse con los lisosomas."
+          },
+          {
+            text: "Peroxisoma.",
+            correct: false,
+            feedback: "Incorrecto. Los peroxisomas son orgánulos oxidativos con catalasa y no se forman por fagocitosis de bacterias."
+          }
+        ]
+      },
+      {
+        badge: "Etapa 4 · Fusión y fagolisosoma",
+        dynTitle: "Etapa 4: Fagolisosoma",
+        dynSub: "Fusión de membranas",
+        title: "Formación del fagolisosoma (lisosoma secundario)",
+        desc: "El fagosoma madura y se fusiona con compartimentos lisosomales. En el modelo clásico, un lisosoma primario se aproxima al fagosoma, las membranas contactan y se fusionan; se abre un poro de fusión que comunica ambos interiores. Se forma un único compartimento, el fagolisosoma o lisosoma secundario, donde las hidrolasas entran en contacto con la bacteria.",
+        pau: "Según el modelo clásico, el lisosoma secundario (fagolisosoma) surge de la fusión de un lisosoma primario con un fagosoma.",
+        question: "¿Qué ocurre cuando se fusionan el fagosoma y el lisosoma primario?",
+        options: [
+          {
+            text: "Se forma un ribosoma gigante en el citosol.",
+            correct: false,
+            feedback: "Incorrecto. Los ribosomas no están rodeados de membrana ni se forman por fusión de vesículas."
+          },
+          {
+            text: "Sus membranas se fusionan creando un único compartimento continuo (fagolisosoma) donde se mezclan la bacteria y las hidrolasas ácidas.",
+            correct: true,
+            feedback: "¡Correcto! La fusión real de ambas membranas permite que las enzimas digestivas entren en contacto directo con la bacteria en un lumen común."
+          },
+          {
+            text: "La bacteria sale directamente al citosol sin membrana.",
+            correct: false,
+            feedback: "Incorrecto. La bacteria permanece siempre contenida en un compartimento membranoso para proteger al citosol de la acción de las enzimas digestivas."
+          }
+        ]
+      },
+      {
+        badge: "Etapa 5 · Heterofagia",
+        dynTitle: "Etapa 5: Digestión",
+        dynSub: "Hidrolasas ácidas (H⁺)",
+        title: "Digestión intracelular (heterofagia)",
+        desc: "En el interior del fagolisosoma, bombas de protones (H⁺), que utilizan ATP, mantienen un pH ácido óptimo para que las hidrolasas ácidas degraden los componentes de la bacteria en moléculas más sencillas. Como el material digerido procede del exterior celular, este proceso se denomina heterofagia.",
+        pau: "Diferencia claramente heterofagia (material externo) de autofagia (orgánulos propios deteriorados).",
+        question: "¿Por qué la digestión de una bacteria dentro del fagolisosoma se clasifica como heterofagia?",
+        options: [
+          {
+            text: "Porque ocurre exclusivamente en el exterior celular.",
+            correct: false,
+            feedback: "Incorrecto. La digestión tiene lugar en el interior de la célula, dentro del fagolisosoma."
+          },
+          {
+            text: "Porque el material digerido procede del exterior de la célula.",
+            correct: true,
+            feedback: "¡Excelente! En la heterofagia los lisosomas digieren sustancias o microorganismos captados del medio extracelular."
+          },
+          {
+            text: "Porque la célula está digiriendo sus propias mitocondrias.",
+            correct: false,
+            feedback: "Incorrecto. La digestión de orgánulos propios de la célula se denomina autofagia, no heterofagia."
+          }
+        ]
+      },
+      {
+        badge: "Etapa 6 · Destinos y exocitosis",
+        dynTitle: "Etapa 6: 3 Destinos",
+        dynSub: "Citosol y exocitosis",
+        title: "Destino de los productos de la digestión",
+        desc: "Tras la digestión intracelular existen tres posibles destinos: (1) las sustancias aprovechables (verde) atraviesan la membrana mediante proteínas transportadoras de la membrana lisosómica y pasan al citosol para ser utilizadas por la célula; (2) algunas sustancias aprovechables que permanecen en compartimentos vesiculares pueden liberarse al exterior mediante exocitosis, según las necesidades de la célula; y (3) los restos no digeribles (marrón) pueden quedar en un cuerpo residual cuya membrana se fusiona con la membrana plasmática, formando una abertura para eliminarlos al exterior.",
+        pau: "Diferencia los tres destinos tras la heterofagia y recuerda que, durante la exocitosis, la membrana de la vesícula se integra de forma continua en la membrana plasmática.",
+        question: "¿Cuáles son los posibles destinos de los productos resultantes de la digestión intracelular?",
+        options: [
+          {
+            text: "Todos los productos y restos se eliminan por ósmosis a través de la bicapa lipídica.",
+            correct: false,
+            feedback: "Incorrecto. La ósmosis es únicamente el paso de agua a través de una membrana semipermeable, no el transporte de nutrientes ni la eliminación de restos."
+          },
+          {
+            text: "Los restos no digeribles entran en el núcleo para ser reciclados.",
+            correct: false,
+            feedback: "Incorrecto. Los restos no digeribles no entran en el núcleo; permanecen en el cuerpo residual y pueden eliminarse por exocitosis."
+          },
+          {
+            text: "Sustancias aprovechables al citosol, posible liberación de sustancias aprovechables por exocitosis y eliminación de restos no digeribles por exocitosis desde el cuerpo residual.",
+            correct: true,
+            feedback: "¡Excelente! Tras la digestión hay tres destinos posibles: paso al citosol, liberación externa por exocitosis y eliminación de residuos mediante el cuerpo residual."
+          }
+        ]
+      }
+    ];
+
+    // ===== ESTADO DE LA APLICACIÓN =====
+    let currentStage = 0;
+    let totalAttempts = 0;
+    let firstTryCorrect = 0;
+    let stageAttempted = false;
+    let stageSolved = false;
+    let pathwayActive = false;
+    let fusionAnimTimer = null;
+
+    // ===== REFERENCIAS DOM =====
+    const progressPill = document.getElementById("progressPill");
+    const scorePill = document.getElementById("scorePill");
+    const progressSteps = document.getElementById("progressSteps");
+    const svgStageBadge = document.getElementById("svgStageBadge");
+    const etapaTag = document.getElementById("etapaTag");
+    const panelTitle = document.getElementById("panelTitle");
+    const panelDesc = document.getElementById("panelDesc");
+    const pauConcept = document.getElementById("pauConcept");
+    const quizQuestion = document.getElementById("quizQuestion");
+    const optionsList = document.getElementById("optionsList");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const nextBtn = document.getElementById("nextBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const togglePathwayTop = document.getElementById("togglePathwayTop");
+    const togglePathwayBottom = document.getElementById("togglePathwayBottom");
+    const pathwayBanner = document.getElementById("pathwayBanner");
+    const workspace = document.getElementById("workspace");
+    const summaryScreen = document.getElementById("summaryScreen");
+
+    // Elementos SVG animados
+    const bacteriaGroup = document.getElementById("bacteriaGroup");
+    const receptorsGroup = document.getElementById("receptorsGroup");
+    const pseudopodsGroup = document.getElementById("pseudopodsGroup");
+    const phagosomeGroup = document.getElementById("phagosomeGroup");
+    const lysosomePrimary = document.getElementById("lysosomePrimary");
+    const fusionGroup = document.getElementById("fusionGroup");
+    const fusionOuterPath = document.getElementById("fusionOuterPath");
+    const fusionInnerPath = document.getElementById("fusionInnerPath");
+    const fusionEnzymes = document.getElementById("fusionEnzymes");
+    const phagolysosomeGroup = document.getElementById("phagolysosomeGroup");
+    const digestionDebris = document.getElementById("digestionDebris");
+    const nutrientsGroup = document.getElementById("nutrientsGroup");
+    const exocytosisNutrientsGroup = document.getElementById("exocytosisNutrientsGroup");
+    const exocytosisGroup = document.getElementById("exocytosisGroup");
+    const usefulVesicle = document.getElementById("usefulVesicle");
+    const residualVesicle = document.getElementById("residualVesicle");
+    const secondaryPathway = document.getElementById("secondaryPathway");
+    const dynTitle = document.getElementById("dynTitle");
+    const dynSub = document.getElementById("dynSub");
+    const fusionCaption = document.getElementById("fusionCaption");
+    const fusionPhase = document.getElementById("fusionPhase");
+    const fusionDetail = document.getElementById("fusionDetail");
+    const fusionLabelResult = document.getElementById("fusionLabelResult");
+    const bacteriaLabel = document.getElementById("bacteriaLabel");
+    const membraneOuter = document.getElementById("membraneOuter");
+    const membraneInner = document.getElementById("membraneInner");
+    const normalMembrane = "M 115,175 Q 130,125 178,125 L 664,125 Q 755,138 765,245 Q 805,355 745,442 Q 700,480 610,480 H 244 Q 130,480 93,422 Q 55,360 67,270 Q 74,211 115,175 Z";
+    const cupMembrane = "M 115,175 Q 130,125 162,125 C 156,98 164,61 190,61 C 205,61 211,73 201,85 C 183,109 190,154 233,154 C 276,154 285,109 267,85 C 257,73 263,61 278,61 C 304,61 312,98 306,125 L 664,125 Q 755,138 765,245 Q 805,355 745,442 Q 700,480 610,480 H 244 Q 130,480 93,422 Q 55,360 67,270 Q 74,211 115,175 Z";
+    const exoMembrane = "M 115,175 Q 130,125 178,125 L 664,125 Q 755,138 765,245 Q 805,355 745,442 Q 700,480 610,480 H 418 C 428,464 425,435 400,435 C 375,435 372,464 382,480 H 283 C 293,464 290,435 265,435 C 240,435 237,464 247,480 H 244 Q 130,480 93,422 Q 55,360 67,270 Q 74,211 115,175 Z";
+    let animationComplete = true;
+    const visible = (el, yes) => { el.style.opacity = yes ? "1" : "0"; };
+    const position = (el,x,y,scale=1) => el.setAttribute("transform", `translate(${x},${y}) scale(${scale})`);
+    const lerp = (a,b,t)=>a+(b-a)*t;
+    const ease = t=>t*t*(3-2*t);
+    const setMembrane = d=>{membraneOuter.setAttribute("d",d);membraneInner.setAttribute("d",d);};
+    function phase(title,detail) { fusionPhase.textContent=title; fusionDetail.textContent=detail; }
+    function finishAnimation() {
+      if(fusionAnimTimer!==null)clearInterval(fusionAnimTimer);
+      fusionAnimTimer=null; animationComplete=true;
+      nextBtn.disabled=!stageSolved;
+    }
+    function runTimed(duration,draw,step=40) {
+      let elapsed=0;
+      animationComplete=false; nextBtn.disabled=true;
+      draw(0);
+      fusionAnimTimer=setInterval(()=>{
+        elapsed=Math.min(duration,elapsed+step);
+        draw(elapsed);
+        if(elapsed>=duration)finishAnimation();
+      },step);
+    }
+    function runFusionAnimation(){
+      visible(fusionCaption,true);
+      // Corresponding cubic control points: a narrow shared neck expands into one oval.
+      const neck=[207,250,207,229,224,212,245,212,264,212,276,225,282,237,288,243,290,238,296,234,313,225,327,234,327,250,327,266,313,275,296,266,290,262,288,257,282,263,276,275,264,288,245,288,224,288,207,271,207,250];
+      const oval=[227,250,227,232,238,216,253,211,266,206,278,207,288,210,302,214,309,220,316,230,320,236,323,242,323,250,323,258,320,264,316,270,309,280,302,286,288,290,278,293,266,294,253,289,238,284,227,268,227,250];
+      const initialEnzymes=[[298,243],[311,241],[312,252],[300,258],[289,251]];
+      const finalEnzymes=[[253,232],[298,232],[298,267],[254,268],[275,224]];
+      const pathFrom = a => `M ${a[0]},${a[1]} `+Array.from({length:8},(_,i)=>'C '+a.slice(2+6*i,8+6*i).join(',')).join(' ')+' Z';
+      runTimed(6800,t=>{
+        if(t<3400){
+          visible(phagosomeGroup,true);visible(lysosomePrimary,true);visible(fusionGroup,false);
+          position(phagosomeGroup,245,250);
+          position(bacteriaGroup,245,250,.84);
+          const m=ease(Math.max(0,Math.min(1,(t-900)/1500)));
+          position(lysosomePrimary,lerp(348,305,m),250);
+          phase(t<2400?"1. Aproximación":"2. Contacto de las membranas",t<2400?"El lisosoma primario se desplaza hacia el fagosoma.":"Los dos compartimentos aún están separados.");
+        }else{
+          visible(phagosomeGroup,false);visible(lysosomePrimary,false);visible(fusionGroup,true);
+          const m=ease(Math.min(1,(t-3400)/2200));
+          const d=pathFrom(neck.map((n,i)=>lerp(n,oval[i],m)));
+          fusionOuterPath.setAttribute("d",d);fusionInnerPath.setAttribute("d",d);
+          position(bacteriaGroup,lerp(245,275,m),250,.82);
+          const enzymes=fusionEnzymes.querySelectorAll("circle");
+          initialEnzymes.forEach((v,i)=>{enzymes[i].setAttribute("cx",lerp(v[0],finalEnzymes[i][0],m));enzymes[i].setAttribute("cy",lerp(v[1],finalEnzymes[i][1],m));});
+          fusionLabelResult.textContent=m<1?"Lumen común: poro de fusión abierto":"Fagolisosoma (lisosoma secundario)";
+          phase(t<5600?"3. Fusión y mezcla del contenido":"4. Fagolisosoma formado",t<5600?"Se abre el poro y las hidrolasas llegan a la bacteria.":"Un único compartimento rodeado de una membrana.");
+        }
+      });
+    }
+    function runExitAnimation(){
+      visible(phagolysosomeGroup,true);visible(digestionDebris,true);visible(nutrientsGroup,true);
+      runTimed(4200,t=>{
+        const progress=ease(Math.max(0,Math.min(1,(t-700)/2400)));
+        if(t<3100){
+          visible(usefulVesicle,true);visible(residualVesicle,true);
+          position(usefulVesicle,lerp(280,400,progress),lerp(378,455,progress));
+          position(residualVesicle,lerp(205,265,progress),lerp(340,455,progress));
+        }else{
+          visible(usefulVesicle,false);visible(residualVesicle,false);
+          setMembrane(exoMembrane);visible(exocytosisNutrientsGroup,true);visible(exocytosisGroup,true);
+        }
+      });
+    }
+    function updateSvgStage(index) {
+      if(fusionAnimTimer!==null)clearInterval(fusionAnimTimer);
+      fusionAnimTimer=null;animationComplete=true;
+      setMembrane(normalMembrane);
+      secondaryPathway.style.opacity=pathwayActive && index<3?"1":"0";
+      const s=stages[index];svgStageBadge.textContent=s.badge;dynTitle.textContent=s.dynTitle;dynSub.textContent=s.dynSub;
+      [receptorsGroup,pseudopodsGroup,phagosomeGroup,fusionGroup,fusionCaption,phagolysosomeGroup,digestionDebris,nutrientsGroup,usefulVesicle,residualVesicle,exocytosisNutrientsGroup,exocytosisGroup].forEach(e=>visible(e,false));
+      visible(bacteriaGroup,index<5);visible(bacteriaLabel,index<4);visible(lysosomePrimary,index<4);
+      position(lysosomePrimary,348,250);
+      if(index===0){
+        visible(receptorsGroup,true);
+        runTimed(1100,t=>position(bacteriaGroup,233,lerp(65,94,ease(t/1100))));
+      }else if(index===1){
+        setMembrane(cupMembrane);visible(pseudopodsGroup,true);position(bacteriaGroup,233,105);
+      }else if(index===2){
+        visible(phagosomeGroup,true);position(phagosomeGroup,245,250);position(bacteriaGroup,245,250,.84);
+      }else if(index===3){
+        runFusionAnimation();
+      }else if(index===4){
+        visible(phagolysosomeGroup,true);
+        position(bacteriaGroup,275,250,.82);
+        runTimed(2500,t=>{const m=ease(t/2500);bacteriaGroup.style.opacity=String(1-m);digestionDebris.style.opacity=String(m);});
+      }else if(index===5){
+        runExitAnimation();
+      }
+      nextBtn.disabled=!stageSolved||!animationComplete;
+    }
+
+    // ===== RENDERIZADO DEL PANEL DE LA ETAPA =====
+    function renderStage() {
+      const s = stages[currentStage];
+      stageAttempted = false;
+      stageSolved = false;
+
+      progressPill.textContent = `Etapa ${currentStage + 1} de 6`;
+      etapaTag.textContent = `Etapa ${currentStage + 1} de 6`;
+      panelTitle.textContent = s.title;
+      panelDesc.textContent = s.desc;
+      pauConcept.textContent = s.pau;
+      quizQuestion.textContent = s.question;
+
+      Array.from(progressSteps.children).forEach((dot, i) => {
+        dot.classList.remove("active", "completed");
+        if (i < currentStage) dot.classList.add("completed");
+        if (i === currentStage) dot.classList.add("active");
+      });
+
+      feedbackBox.className = "feedback";
+      feedbackBox.textContent = "";
+      nextBtn.disabled = true;
+      nextBtn.textContent = currentStage === stages.length - 1 ? "Ver resultado final →" : "Siguiente etapa →";
+
+      optionsList.innerHTML = "";
+      const letters = ["A", "B", "C"];
+      s.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt.text}</span>`;
+        btn.addEventListener("click", () => handleOptionClick(btn, opt));
+        optionsList.appendChild(btn);
+      });
+
+      updateSvgStage(currentStage);
+      updateScorePill();
+    }
+
+    function handleOptionClick(btn, opt) {
+      if (stageSolved || btn.disabled) return;
+      totalAttempts++;
+
+      if (opt.correct) {
+        if (!stageAttempted) firstTryCorrect++;
+        stageSolved = true;
+        btn.classList.add("correct");
+        feedbackBox.className = "feedback show ok";
+        feedbackBox.textContent = opt.feedback;
+        nextBtn.disabled = !animationComplete;
+        Array.from(optionsList.children).forEach(b => b.disabled = true);
+      } else {
+        stageAttempted = true;
+        btn.classList.add("wrong");
+        btn.disabled = true;
+        feedbackBox.className = "feedback show err";
+        feedbackBox.textContent = opt.feedback;
+      }
+
+      updateScorePill();
+    }
+
+    function updateScorePill() {
+      scorePill.textContent = `Primer intento: ${firstTryCorrect} · Intentos: ${totalAttempts}`;
+    }
+
+    // ===== RECORRIDO SECUNDARIO =====
+    function toggleSecondaryPathway() {
+      pathwayActive = !pathwayActive;
+      secondaryPathway.style.opacity = pathwayActive && currentStage<3 ? "1" : "0";
+      pathwayBanner.classList.toggle("show", pathwayActive);
+      togglePathwayTop.classList.toggle("active", pathwayActive);
+      togglePathwayBottom.classList.toggle("active", pathwayActive);
+      togglePathwayBottom.textContent = pathwayActive
+        ? "Ocultar recorrido secundario: RER → Golgi → Lisosoma"
+        : "Ver recorrido secundario: RER → Golgi → Lisosoma";
+    }
+
+    // ===== PANTALLA FINAL =====
+    function showSummary() {
+      workspace.style.display = "none";
+      summaryScreen.classList.add("show");
+      Array.from(progressSteps.children).forEach(dot => {
+        dot.classList.remove("active");
+        dot.classList.add("completed");
+      });
+      progressPill.textContent = "Completado (6 de 6)";
+
+      const accuracy = totalAttempts > 0 ? Math.round((stages.length / totalAttempts) * 100) : 0;
+      document.getElementById("statFirstTry").textContent = `${firstTryCorrect} / 6`;
+      document.getElementById("statAttempts").textContent = `${totalAttempts}`;
+      document.getElementById("statAccuracy").textContent = `${accuracy}%`;
+    }
+
+    function restartActivity() {
+      currentStage = 0;
+      if (pathwayActive) toggleSecondaryPathway();
+      totalAttempts = 0;
+      firstTryCorrect = 0;
+      summaryScreen.classList.remove("show");
+      workspace.style.display = "";
+      renderStage();
+    }
+
+
+    // ===== EVENTOS =====
+    nextBtn.addEventListener("click", () => {
+      if (!stageSolved || nextBtn.disabled) return;
+      if (currentStage < stages.length - 1) {
+        currentStage++;
+        renderStage();
+      } else {
+        showSummary();
+      }
+    });
+
+    replayBtn.addEventListener("click", () => updateSvgStage(currentStage));
+    togglePathwayTop.addEventListener("click", toggleSecondaryPathway);
+    togglePathwayBottom.addEventListener("click", toggleSecondaryPathway);
+    document.getElementById("restartBtn").addEventListener("click", restartActivity);
+
+    // Arranque inicial
+    renderStage();
+  </script>
+</body>
+</html>
