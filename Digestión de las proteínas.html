@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digiere las proteínas</title>
+<meta name="claude:search" content="Actividad interactiva de biología sobre la digestión de las proteínas. El alumnado usa pepsina, tripsina y erepsina para obtener péptidos, péptidos cortos y aminoácidos.">
+<style>
+:root{--bg:#f8eeee;--card:#fff;--ink:#311516;--acc:#9c2f36;--ok:#1d7a3a;--no:#b3341f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d0f10;--card:#2e191b;--ink:#f7e7e7;--acc:#ff9aa0;--ok:#70d68e;--no:#ffa384;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d0f10;--card:#2e191b;--ink:#f7e7e7;--acc:#ff9aa0;--ok:#70d68e;--no:#ffa384;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 12px}h1{margin:0;font-size:1.8rem}h2{font-size:1.15rem}
+section{background:var(--card);border-radius:14px;padding:16px 10px;margin-top:16px}
+button{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--acc);border-radius:9px;padding:8px 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--acc);color:var(--card)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#chain{display:flex;align-items:center;justify-content:center;margin:22px 0}
+.a{width:24px;height:24px;border-radius:50%;flex:none}
+#chain button{flex:0 1 30px;min-width:14px;height:44px;border:0;padding:0;border-radius:0}
+#chain button::after{content:"";display:block;height:5px;background:var(--ink)}
+#chain button.cut{cursor:default}#chain button.cut::after{background:none}
+#msg{min-height:4.5em}.ok{color:var(--ok)}.no{color:var(--no)}
+</style></head><body><main>
+<h1>Digiere las proteínas</h1>
+<p>Transforma una proteína en aminoácidos. Cada círculo es un aminoácido.</p>
+<section>
+<h2>1. Elige la enzima</h2>
+<div class="row" id="enz"></div>
+<h2>2. Pulsa los enlaces que rompe</h2>
+<div id="chain"></div>
+<p id="msg" role="status"></p>
+<p><strong id="count"></strong></p>
+<button id="reset">Empezar de nuevo</button>
+</section>
+<section id="quiz"><h2>3. Comprueba lo aprendido</h2></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),chain=$('#chain');
+const E=[['Pepsina',[3],'Jugo gástrico, en el estómago.','2 péptidos'],['Tripsina',[1,5],'Jugo pancreático, actúa en el intestino delgado.','4 péptidos cortos'],['Erepsina',[0,2,4,6],'Jugo intestinal.','8 aminoácidos']];
+let stage,enz,cut;
+function say(t,c=''){$('#msg').textContent=t;$('#msg').className=c}
+function count(){$('#count').textContent='Ahora tienes: '+(stage?E[stage-1][3]:'1 proteína')}
+function reset(){stage=0;enz=null;cut=new Set();chain.innerHTML='';
+['#2f6fc4','#8a5a3c','#3bae8b','#d63c3c','#2f6fc4','#3bae8b','#8a5a3c','#d63c3c'].forEach((c,i)=>{chain.insertAdjacentHTML('beforeend','<span class="a" style="background:'+c+'"></span>');
+if(i<7){const b=document.createElement('button');b.setAttribute('aria-label','Enlace '+(i+1));b.onclick=()=>snip(i,b);chain.append(b)}});
+press();count();say('¿Qué enzima actúa primero sobre las proteínas?')}
+function press(){[...$('#enz').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===enz))}
+function snip(i,b){if(cut.has(i))return;
+if(enz===null)return say('Primero elige una enzima.','no');
+if(!E[enz][1].includes(i))return say('En este modelo, '+E[enz][0]+' no rompe ese enlace ahora. Prueba otro.','no');
+cut.add(i);b.classList.add('cut');
+if(E[enz][1].every(x=>cut.has(x))){stage++;enz=null;press();count();
+say(stage<3?'¡Bien! Has obtenido '+E[stage-1][3]+'. ¿Qué enzima sigue?':'¡Conseguido! Los aminoácidos ya pueden absorberse y pasar a la sangre.','ok')}
+else say('Correcto. Busca los demás enlaces.','ok')}
+E.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e[0];b.onclick=()=>{
+if(i!==stage)return say(i<stage?'Esa enzima ya ha hecho su trabajo en este modelo.':'Todavía no le toca. Piensa en el recorrido: estómago, páncreas, intestino.','no');
+enz=i;press();say(e[2]+' Pulsa los enlaces.')};$('#enz').append(b)});
+$('#reset').onclick=reset;reset();
+[['¿Dónde actúa la pepsina?',['Boca','Estómago','Intestino grueso'],1,'Necesita el medio ácido del estómago.'],
+['¿Quién produce la tripsina?',['El páncreas','El hígado','Las glándulas salivales'],0,'Llega al intestino con el jugo pancreático.'],
+['¿Qué se absorbe al final, según este modelo?',['Proteínas','Péptidos','Aminoácidos'],2,'Son las unidades de las proteínas.']].forEach(([q,o,ok,why])=>{
+const d=document.createElement('div');d.innerHTML='<p>'+q+'</p><div class="row"></div><p role="status"></p>';
+const [,row,fb]=d.children;o.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{fb.textContent=i==ok?'Correcto. '+why:'No es esa. Inténtalo otra vez.';fb.className=i==ok?'ok':'no'};row.append(b)});$('#quiz').append(d)});
+</script></body></html>
