@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digiere el almidón</title>
+<meta name="claude:search" content="Actividad interactiva de biología sobre la digestión del almidón. El alumnado elige la enzima y corta los enlaces con amilasa y maltasa hasta obtener glucosa.">
+<style>
+:root{--bg:#eef5f4;--card:#fff;--ink:#14302f;--line:#5d7573;--glu:#e8941a;--acc:#0d6e68;--ok:#1d7a3a;--no:#b3341f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1f1f;--card:#182d2d;--ink:#e6f2f0;--line:#93adaa;--acc:#63c9c0;--ok:#70d68e;--no:#ff9884;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1f1f;--card:#182d2d;--ink:#e6f2f0;--line:#93adaa;--acc:#63c9c0;--ok:#70d68e;--no:#ff9884;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 14px}h1{margin:0;font-size:1.8rem}h2{font-size:1.15rem}
+section{background:var(--card);border-radius:14px;padding:16px;margin-top:16px}
+button{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--acc);border-radius:9px;padding:8px 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--acc);color:var(--card)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#chain{display:flex;align-items:center;justify-content:center;margin:22px 0}
+.g{width:36px;height:36px;border-radius:50%;background:var(--glu);flex:none}
+#chain button{flex:0 1 40px;min-width:22px;height:44px;border:0;padding:0;border-radius:0;transition:flex-basis .3s}
+#chain button::after{content:"";display:block;height:5px;background:var(--line)}
+#chain button:hover::after{background:var(--no)}
+#chain button.cut{flex-basis:40px;cursor:default}#chain button.cut::after{background:none}
+#msg{min-height:4.5em;margin:0}.ok{color:var(--ok)}.no{color:var(--no)}
+</style></head><body><main>
+<h1>Digiere el almidón</h1>
+<p>Eres el sistema digestivo. Convierte esta cadena de almidón (simplificada) en moléculas de glucosa que puedan absorberse.</p>
+<section>
+<h2>1. Elige una enzima</h2>
+<div class="row"><button data-e="a" aria-pressed="false">Amilasa</button><button data-e="m" aria-pressed="false">Maltasa</button></div>
+<h2>2. Pulsa los enlaces que rompe</h2>
+<div id="chain"></div>
+<p id="msg" role="status">El almidón es demasiado grande para atravesar la pared intestinal. ¿Qué enzima actúa primero?</p>
+<p><strong id="count"></strong></p>
+<button id="reset">Empezar de nuevo</button>
+</section>
+<section id="quiz"><h2>3. Comprueba lo aprendido</h2></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),chain=$('#chain'),msg=$('#msg');
+let enz,cut;
+function say(t,c=''){msg.textContent=t;msg.className=c}
+function count(){const n=cut.size;$('#count').textContent=n==0?'Ahora tienes: 1 cadena de almidón':n<5?'Ahora tienes: 3 moléculas de maltosa':'Ahora tienes: 6 moléculas de glucosa'}
+function am(){return cut.has(1)&&cut.has(3)}
+function reset(){enz=null;cut=new Set();chain.innerHTML='';
+for(let i=0;i<6;i++){chain.insertAdjacentHTML('beforeend','<span class="g" role="img" aria-label="glucosa"></span>');
+if(i<5){const b=document.createElement('button');b.setAttribute('aria-label','Enlace '+(i+1));b.onclick=()=>snip(i,b);chain.append(b)}}
+document.querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-pressed','false'));count();
+say('El almidón es demasiado grande para atravesar la pared intestinal. ¿Qué enzima actúa primero?')}
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{
+if(b.dataset.e=='m'&&!am()){say('La maltasa solo actúa sobre la maltosa, que aún no está libre. Empieza por otra enzima y completa sus cortes.','no');return}
+enz=b.dataset.e;document.querySelectorAll('[data-e]').forEach(x=>x.setAttribute('aria-pressed',x==b));
+say(enz=='a'?'Amilasa (saliva y jugo pancreático): libera fragmentos de dos glucosas. Pulsa los enlaces.':'Maltasa (intestino delgado): separa las dos glucosas de cada maltosa. Pulsa los enlaces.')});
+function snip(i,b){if(cut.has(i))return;
+if(!enz)return say('Primero elige una enzima.','no');
+if(enz=='a'&&i%2==0)return say('En este modelo, la amilasa libera parejas de glucosas (maltosa). Prueba otro enlace.','no');
+cut.add(i);b.classList.add('cut');count();
+if(cut.size==5)say('¡Conseguido! La glucosa ya puede absorberse en las vellosidades intestinales y pasar a la sangre.','ok');
+else if(enz=='a')say(am()?'Has obtenido maltosa. ¿Qué enzima la rompe?':'Bien. Queda otro enlace para la amilasa.','ok');
+else say('Bien, has separado dos glucosas. Sigue.','ok')}
+$('#reset').onclick=reset;reset();
+[['¿Dónde empieza la digestión del almidón?',['Estómago','Boca','Intestino grueso'],1,'La amilasa salival empieza en la boca.'],
+['¿Qué se obtiene al actuar la amilasa?',['Maltosa','Aminoácidos','Ácidos grasos'],0,'En nuestro modelo, el almidón pasa a maltosa.'],
+['¿Qué molécula se absorbe al final?',['Almidón','Maltosa','Glucosa'],2,'Solo los monosacáridos, como la glucosa, se absorben.']].forEach(([q,o,ok,why])=>{
+const d=document.createElement('div');d.innerHTML='<p>'+q+'</p><div class="row"></div><p role="status"></p>';
+const [,row,fb]=d.children;o.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{fb.textContent=i==ok?'Correcto. '+why:'No es esa. Inténtalo otra vez.';fb.className=i==ok?'ok':'no'};row.append(b)});$('#quiz').append(d)});
+</script></body></html>
